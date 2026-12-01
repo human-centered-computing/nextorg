@@ -36,3 +36,11 @@ Anwendungsspezifische Konfiguration, Schnittstellen und Integrationen gehören h
 Das persönliche NextLife-Repository enthält einen [bestehenden NextOrg-Anwendungsarbeitsbereich](https://github.com/muratdelen/NextLife/tree/main/apps/NextOrg). Er dient als Referenz für spätere Bewertung und Migration; **sein Quellcode und seine Konfiguration wurden noch nicht hierher kopiert**. Prüfen Sie Abhängigkeiten, Lizenzen, Datenschutz und Geheimnisse vor jeder Migration.
 
 **Status:** Nur Dokumentationsgerüst; dieses Repository enthält noch keine migrierte Anwendungsimplementierung.
+
+## Implementierte Institutions-API (Entwicklung)
+
+Institutionen und Einheiten werden in PostgreSQL gespeichert. Jede Einheit verweist auf die Institutions-UUID. NextConfig liefert Startdaten im Schema 2; manuelle Änderungen und Löschmarkierungen bleiben erhalten. Inaktive Vorfahren verbergen untergeordnete Routingziele. Verwaltungsoberfläche und Mitgliedschaften sind noch nicht implementiert; diese Version wurde noch nicht lokal mit Docker bereitgestellt.
+
+Signierte NextID-Tokens benötigen die Zielgruppe `nextorg-api`, den Institutionsbereich (`institution_id` oder `institution_ids`) und die jeweilige Rolle: `nextorg.view`, `nextorg.create`, `nextorg.update`, `nextorg.deactivate`, `nextorg.delete`. `nextorg.global` erweitert nur den Bereich. Allgemeine Administratorrollen ersetzen keine Berechtigung. Zuweisung erfolgt über NextRole/NextID, niemals automatisch.
+
+Dauerhaftes Löschen verlangt einen inaktiven Datensatz ohne abhängige Einheiten. Versionsprüfungen verhindern veraltete Änderungen. Aktionen werden mit Subjekt, ID und Zeit protokolliert. Start: `.env.example` nach `.env` kopieren, private Werte und NextConfig-Pfad ergänzen, dann `docker compose --env-file .env up -d --build`. Nur die lokale API auf Port 8199 wird gestartet. NextID-Schlüssel müssen aus dem Container erreichbar und vertrauenswürdig sein; keine Signaturprüfung deaktivieren. Tests: `mvn -f backend/pom.xml verify`. Keine abgeschlossene Verwaltungsoberfläche oder Produktionsfreigabe.
