@@ -44,3 +44,7 @@ Institutionen und Einheiten werden in PostgreSQL gespeichert. Jede Einheit verwe
 Signierte NextID-Tokens benötigen die Zielgruppe `nextorg-api`, den Institutionsbereich (`institution_id` oder `institution_ids`) und die jeweilige Rolle: `nextorg.view`, `nextorg.create`, `nextorg.update`, `nextorg.deactivate`, `nextorg.delete`. `nextorg.global` erweitert nur den Bereich. Allgemeine Administratorrollen ersetzen keine Berechtigung. Zuweisung erfolgt über NextRole/NextID, niemals automatisch.
 
 Dauerhaftes Löschen verlangt einen inaktiven Datensatz ohne abhängige Einheiten. Versionsprüfungen verhindern veraltete Änderungen. Aktionen werden mit Subjekt, ID und Zeit protokolliert. Start: `.env.example` nach `.env` kopieren, private Werte und NextConfig-Pfad ergänzen, dann `docker compose --env-file .env up -d --build`. Nur die lokale API auf Port 8199 wird gestartet. NextID-Schlüssel müssen aus dem Container erreichbar und vertrauenswürdig sein; keine Signaturprüfung deaktivieren. Tests: `mvn -f backend/pom.xml verify`. Keine abgeschlossene Verwaltungsoberfläche oder Produktionsfreigabe.
+
+## Scoped routing reader
+
+`GET /api/nextorg/routing-targets?institutionId=<uuid>` liefert nur aktive Routing-Metadaten. Erfordert `nextorg.routing.read`, passenden Institutionsbereich und NextOrg-Zielgruppe. Der Leser erhält keine Verwaltungsrechte. Feedbackautoren benötigen keine NextOrg-Verwaltungsberechtigung. 19 Tests bestanden.

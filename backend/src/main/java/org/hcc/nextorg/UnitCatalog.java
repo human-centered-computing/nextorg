@@ -13,7 +13,8 @@ class UnitCatalog {
     record Catalog(int schemaVersion,String institutionId,List<Unit> units) { }
     record Directory(String institutionId,List<Unit> units) { }
     private Directory directory;
-    private java.util.function.Supplier<Directory> live;
+    private java.util.function.Function<UUID,Directory> scoped;
+    private UUID defaultScope;
     @org.springframework.beans.factory.annotation.Autowired
     UnitCatalog(@Value("${nextorg.catalog-path}") String file,@Value("${nextorg.institution-id}") String institution,
                 InstitutionRepository institutions,UnitRepository units,ChangeRepository changes,
@@ -56,11 +57,12 @@ class UnitCatalog {
                 if(before==pending.size())throw new IllegalArgumentException("Unresolved directory parents");
             }
         });
-        live=()->{
-            var owner=institutions.findById(scope).orElse(null);
-            if(owner==null||!owner.active)return new Directory(scope.toString(),List.of());
-            var rows=units.findByInstitutionIdOrderBySortOrderAscIdAsc(scope).stream().map(v->new Unit(v.id,v.name,v.parentId,v.active,v.selectable,v.category,v.kind,v.sourceUrl)).toList();
-            return new UnitCatalog(new Catalog(1,scope.toString(),rows),scope.toString()).directory();
+        defaultScope=scope;
+        scoped=target->{
+            var owner=institutions.findById(target).orElse(null);
+            if(owner==null||!owner.active)return new Directory(target.toString(),List.of());
+            var rows=units.findByInstitutionIdOrderBySortOrderAscIdAsc(target).stream().map(v->new Unit(v.id,v.name,v.parentId,v.active,v.selectable,v.category,v.kind,v.sourceUrl)).toList();
+            return new UnitCatalog(new Catalog(1,target.toString(),rows),target.toString()).directory();
         };
     }
     record Seed(int schemaVersion,List<SeedInstitution> institutions,List<SeedUnit> units) { }
@@ -97,6 +99,11 @@ class UnitCatalog {
         }).toList();
         directory=new Directory(catalog.institutionId(),List.copyOf(active));
     }
-    Directory directory() {return live==null?directory:live.get();}
+    Directory directory() {return scoped==null?directory:scoped.apply(defaultScope);}
+    Directory directory(UUID institution) {
+        if(scoped!=null)return scoped.apply(institution);
+        if(directory.institutionId().equals(institution.toString()))return directory;
+        throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND);
+    }
     Optional<Unit> unit(String id) {return directory().units().stream().filter(u -> u.id().equals(id)).findFirst();}
 }

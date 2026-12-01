@@ -46,3 +46,7 @@ NextID imzalı oturumunda `nextorg-api` hedefi, kurum kapsamı (`institution_id`
 Pasife alma ve yeniden etkinleştirme ayrı izinle yapılır. Kalıcı silme için kayıt pasif olmalı ve bağlı alt kaydı bulunmamalıdır. Sürüm denetimi eski kayıtla güncellemeyi engeller. İşlemin kimliği, yapan kullanıcı ve zamanı kaydedilir; NextVoice geçmiş hedef bilgilerini korur.
 
 Yerel API: `.env.example` dosyasını `.env` olarak kopyalayın; özel parola, konteynerden erişilebilen güvenilir NextID anahtar adresi ve NextConfig katalog yolunu doldurun. `docker compose --env-file .env up -d --build` komutunu çalıştırın. API yalnızca yerel 8199 portunu açar. Yerel sertifika için güven deposu veya kurum Docker ağındaki dahili anahtar adresi gerekir; imza ve kurum denetimini kapatmayın. Test: `mvn -f backend/pom.xml verify`. Bu komut yönetim arayüzünün tamamlandığı veya üretim yayını yapıldığı anlamına gelmez.
+
+## Scoped routing reader
+
+`GET /api/nextorg/routing-targets?institutionId=<uuid>` yalnız aktif hedef ağacını döndürür. Ayrı `nextorg.routing.read` izni, kurum kapsamı ve doğru hedef belirteci gerekir. Okuyucuya yönetim yetkisi verilmez; geri bildirim gönderenlere NextOrg yönetim izni gerekmez. 19 test geçti.

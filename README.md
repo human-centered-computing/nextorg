@@ -48,3 +48,7 @@ Metadata updates cannot change active state. Deactivation/reactivation require `
 Endpoints: `/api/nextorg/institutions`, `/{institutionId}`, and `/{institutionId}/units[/{unitId}]`. Create uses POST, metadata update uses PUT with `?version=`, state changes use POST to `/activate` or `/deactivate` with `{"version":0}`, real deletion uses DELETE with `?version=`. Institution creation uses POST to the institution UUID path. All endpoints require authentication except `/actuator/health`.
 
 Local API launch: copy `.env.example` to `.env`, supply a private password, reachable trusted NextID JWKS endpoint and absolute NextConfig catalog path, then run `docker compose --env-file .env up -d --build`. The API is bound to loopback port 8199. A self-signed local NextID certificate requires an explicitly configured JVM trust store or an institution Docker network with the trusted internal keys endpoint. Do not disable issuer or signature validation. `mvn -f backend/pom.xml verify` runs the API tests. This is an API development deployment, not a completed administration UI or production release.
+
+## Scoped routing reader
+
+A separate `GET /api/nextorg/routing-targets?institutionId=<uuid>` endpoint exposes only active routing hierarchy metadata. It requires the dedicated `nextorg.routing.read` role plus matching institution scope and NextOrg audience; management `view` alone does not grant it. A reader has no management rights. This supports NextVoice without giving feedback authors organization administration permissions. Regression suite: 19 tests pass.

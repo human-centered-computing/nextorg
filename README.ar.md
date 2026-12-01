@@ -44,3 +44,7 @@ NextOrg هو مساحة عمل تطبيق ضمن NextLife مخصصة لـاله�
 تتطلب رموز NextID الموقعة الجمهور `nextorg-api` ونطاق المؤسسة (`institution_id` أو `institution_ids`) وصلاحية مستقلة لكل عملية: `nextorg.view` و`nextorg.create` و`nextorg.update` و`nextorg.deactivate` و`nextorg.delete`. الصلاحية `nextorg.global` توسع النطاق فقط ولا تمنح عملية. تُسند الصلاحيات عبر NextRole وNextID ولا يحصل عليها المستخدم تلقائياً.
 
 الحذف النهائي يتطلب تعطيل السجل وعدم وجود وحدات تابعة. يمنع فحص النسخة تحديث بيانات قديمة وتُسجَّل هوية المنفذ والعملية والوقت. للتشغيل انسخ `.env.example` إلى `.env` وأدخل القيم الخاصة ومسار NextConfig ثم نفّذ `docker compose --env-file .env up -d --build`. تُفتح الواجهة المحلية فقط على المنفذ 8199. يجب أن يكون عنوان مفاتيح NextID موثوقاً وقابلاً للوصول من الحاوية؛ لا تعطل التحقق من التوقيع. الاختبارات: `mvn -f backend/pom.xml verify`. هذا تشغيل لواجهة التطوير وليس إصدار إدارة مكتملًا للإنتاج.
+
+## Scoped routing reader
+
+The active routing endpoint requires `nextorg.routing.read`, institution scope and NextOrg audience. It grants no administration. 19 tests pass.

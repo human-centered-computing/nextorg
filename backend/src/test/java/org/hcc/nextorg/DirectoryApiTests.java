@@ -67,4 +67,13 @@ class DirectoryApiTests {
             .content("{\"name\":\"Unauthorized\",\"category\":\"ACADEMIC\",\"kind\":\"UNIT\",\"selectable\":true}"))
             .andExpect(status().isForbidden());
     }
+    @Test void workloadTargetsRequireDedicatedPermissionAndMatchingInstitution() throws Exception {
+        String institution="bffb3544-1500-49ab-9e11-c3b4c5271736";
+        String reader=token("workload",ISSUER,"nextorg-api",Instant.now().plusSeconds(600),List.of("nextorg.routing.read"),institution);
+        mvc.perform(get("/api/nextorg/routing-targets?institutionId="+institution).header("Authorization","Bearer "+reader))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.institutionId").value(institution)).andExpect(header().string("Cache-Control","no-store"));
+        mvc.perform(get("/api/nextorg/routing-targets?institutionId="+UUID.randomUUID()).header("Authorization","Bearer "+reader)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/nextorg/routing-targets?institutionId="+institution).header("Authorization","Bearer "+token("ordinary-viewer"))).andExpect(status().isForbidden());
+        mvc.perform(get("/api/nextorg/institutions/"+institution+"/units").header("Authorization","Bearer "+reader)).andExpect(status().isForbidden());
+    }
 }
