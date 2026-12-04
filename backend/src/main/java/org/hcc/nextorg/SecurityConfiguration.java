@@ -1,8 +1,9 @@
 package org.hcc.nextorg;
 
-import com.fasterxml.jackson.core.StreamReadConstraints;
+import tools.jackson.core.StreamReadConstraints;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
+import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
+import org.springframework.boot.jackson.autoconfigure.JsonFactoryBuilderCustomizer;
 import org.springframework.context.annotation.*;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -38,8 +39,7 @@ class SecurityConfiguration {
         };
         return new DelegatingOAuth2TokenValidator<>(JwtValidators.createDefaultWithIssuer(issuer),required);
     }
-    @Bean Jackson2ObjectMapperBuilderCustomizer boundedJson() {
-        return builder -> builder.postConfigurer(mapper -> mapper.getFactory().setStreamReadConstraints(
-            StreamReadConstraints.builder().maxStringLength(12000).maxNestingDepth(8).maxNumberLength(20).maxDocumentLength(65536).build()));
+    @Bean JsonFactoryBuilderCustomizer boundedJsonFactory() {
+        return builder -> builder.streamReadConstraints(StreamReadConstraints.builder().maxStringLength(12000).maxNestingDepth(8).maxNumberLength(20).maxDocumentLength(65536).build());
     }
 }
