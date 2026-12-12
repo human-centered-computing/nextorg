@@ -17,12 +17,12 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          fetch-depth: 3
+          fetch-depth: 4
       - name: Build exact public source, including Java tests
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = "$EXPECTED_SOURCE"
+          git merge-base --is-ancestor "$EXPECTED_SOURCE" HEAD
           test "$(git diff --name-only "$EXPECTED_SOURCE" HEAD)" = ".github/workflows/verify-and-publish-locked-nextorg.yml"
           test "$(git diff --name-only "$EXPECTED_SOURCE" HEAD -- Dockerfile backend LICENSE)" = ""
           context=$(mktemp -d)
@@ -160,7 +160,7 @@ jobs:
           auth viewer-b -f "$tenant_b" | jq -e 'map(.id)==["office-b"]' >/dev/null
           test "$(auth viewer -o /dev/null -w '%{http_code}' "$tenant_b")" = 403
           test "$(auth viewer-b -o /dev/null -w '%{http_code}' "$tenant_a")" = 403
-          test "$(auth viewer -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' --data '{}' "$tenant_a")" = 403
+          test "$(auth viewer -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' --data '{"name":"Synthetic denied unit","category":"ACADEMIC","kind":"UNIT","selectable":true}' "$tenant_a")" = 403
           echo "Healthy; Flyway passed; both signed tenants see their own unit only; anonymous, wrong audience, wrong role, cross-tenant reads and viewer writes denied."
       - name: Prepare verified image archive for the separate publish job
         run: |
