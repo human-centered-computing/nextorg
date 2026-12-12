@@ -52,3 +52,19 @@ Local API launch: copy `.env.example` to `.env`, supply a private password, reac
 ## Scoped routing reader
 
 A separate `GET /api/nextorg/routing-targets?institutionId=<uuid>` endpoint exposes only active routing hierarchy metadata. It requires the dedicated `nextorg.routing.read` role plus matching institution scope and NextOrg audience; management `view` alone does not grant it. A reader has no management rights. This supports NextVoice without giving feedback authors organization administration permissions. Regression suite: 19 tests pass.
+
+## Directory and organization changes
+
+```mermaid
+flowchart TD
+    A["Receive an organization request"] --> B{"Read directory or manage records?"}
+    B -->|Directory| C["Check view permission for the institution"]
+    C --> D["Return the directory or a single unit"]
+    B -->|Manage| E["Check institution and operation permission"]
+    E --> F["Validate the input and version when required"]
+    F --> G["Create, update or change record state"]
+```
+
+[Implementation](backend/src/main/java/org/hcc/nextorg/DirectoryApi.java) · [Tests](backend/src/test/java/org/hcc/nextorg/OrganizationManagementTests.java)
+
+The diagram describes the current implementation, not deployment or browser acceptance.
