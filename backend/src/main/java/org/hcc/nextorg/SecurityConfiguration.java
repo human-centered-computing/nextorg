@@ -15,13 +15,28 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 class SecurityConfiguration {
     @Bean
+    @org.springframework.core.annotation.Order(1)
+    @org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(name="NEXTORG_LOCAL_VOICE_ENABLED",havingValue="true")
+    SecurityFilterChain localVoiceSecurity(HttpSecurity http) throws Exception {
+        return http.securityMatcher("/internal/nextvoice/nextorg-routing-targets")
+            .csrf(AbstractHttpConfigurer::disable).formLogin(AbstractHttpConfigurer::disable)
+            .httpBasic(AbstractHttpConfigurer::disable).logout(AbstractHttpConfigurer::disable)
+            .requestCache(AbstractHttpConfigurer::disable)
+            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .authorizeHttpRequests(a -> a.requestMatchers(org.springframework.http.HttpMethod.GET,
+                "/internal/nextvoice/nextorg-routing-targets").permitAll().anyRequest().denyAll()).build();
+    }
+
+    @Bean
     SecurityFilterChain security(HttpSecurity http) throws Exception {
         return http.csrf(AbstractHttpConfigurer::disable).formLogin(AbstractHttpConfigurer::disable)
             .httpBasic(AbstractHttpConfigurer::disable).logout(AbstractHttpConfigurer::disable)
             .requestCache(AbstractHttpConfigurer::disable)
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(a -> a.requestMatchers("/actuator/health").permitAll()
-                .requestMatchers("/api/nextorg/**").authenticated().anyRequest().denyAll())
+            .authorizeHttpRequests(a -> {
+                a.requestMatchers("/actuator/health").permitAll();
+                a.requestMatchers("/api/nextorg/**").authenticated().anyRequest().denyAll();
+            })
             .oauth2ResourceServer(o -> o.jwt(j -> {})).build();
     }
     @Bean @Profile("!test")
